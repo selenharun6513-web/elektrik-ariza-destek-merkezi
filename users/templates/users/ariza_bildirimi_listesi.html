@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h2>
+                    {% if user.is_superuser %}
+                        Teknik Ekip - Arıza Bildirimleri
+                    {% elif user.is_staff %}
+                        Yönetici - Arıza Bildirimleri
+                    {% else %}
+                        Bildirimlerim
+                    {% endif %}
+                </h2>
+                {% if not user.is_staff and not user.is_superuser %}
+                <a href="{% url 'ariza_bildirimi_olustur' %}" class="btn btn-primary">
+                    <i class="fas fa-plus-circle me-1"></i>Yeni Bildirim
+                </a>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+                
+                {% if ariza_bildirimleri %}
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    {% if user.is_staff or user.is_superuser %}<th>Kullanıcı</th>{% endif %}
+                                    <th>E-posta</th>
+                                    <th>Durum</th>
+                                    <th>Tarih</th>
+                                    <th>İşlemler</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for ariza in ariza_bildirimleri %}
+                                <tr>
+                                    <td>{{ ariza.id }}</td>
+                                    {% if user.is_staff or user.is_superuser %}<td>{{ ariza.kullanici.email }}</td>{% endif %}
+                                    <td>{{ ariza.email }}</td>
+                                    <td>
+                                        {% if ariza.durum == 'bekleniyor' %}
+                                            <span class="badge bg-warning">Bekleniyor</span>
+                                        {% elif ariza.durum == 'saha_calismasi_baslatildi' %}
+                                            <span class="badge bg-info">Saha Çalışması Başlatıldı</span>
+                                        {% elif ariza.durum == 'ariza_giderildi' %}
+                                            <span class="badge bg-success">Arıza Giderildi</span>
+                                        {% elif ariza.durum == 'yonetici_onayi_bekliyor' %}
+                                            <span class="badge bg-warning">Yönetici Onayı Bekliyor</span>
+                                        {% elif ariza.durum == 'onaylandi' %}
+                                            <span class="badge bg-success">Arıza Giderildi</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ ariza.olusturulma_tarihi|date:"d.m.Y H:i" }}</td>
+                                    <td>
+                                        <a href="{% url 'ariza_bildirimi_detay' ariza.id %}" class="btn btn-sm btn-info">
+                                            <i class="fas fa-eye me-1"></i>Detay
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info">
+                        {% if user.is_superuser %}
+                            Henüz arıza bildirimi yapılmamış. (Teknik Ekip)
+                        {% elif user.is_staff %}
+                            Henüz arıza bildirimi yapılmamış. (Yönetici)
+                        {% else %}
+                            Henüz arıza bildirimi yapmadınız. Yeni bir bildirim oluşturmak için "Yeni Bildirim" butonuna tıklayın.
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

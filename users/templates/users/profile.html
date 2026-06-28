@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="text-center">Profil Bilgileri</h2>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Ad:</strong> {{ user.first_name }}</p>
+                        <p><strong>Soyad:</strong> {{ user.last_name }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>E-posta:</strong> {{ user.email }}</p>
+                        <p><strong>Telefon:</strong> 
+                            {% if user.phone_number %}
+                                <span id="formatted-phone">{{ user.phone_number }}</span>
+                            {% else %}
+                                <span class="text-muted">Belirtilmemiş</span>
+                            {% endif %}
+                        </p>
+                        <p><strong>Hesap Türü:</strong> 
+                            {% if user.is_superuser %}
+                                <span class="badge bg-primary">Teknik Ekip</span>
+                            {% elif user.is_staff %}
+                                <span class="badge bg-info">Yönetici</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Müşteri</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Telefon numarasını 4-3-2-2 formatında gösterir (05XX XXX XX XX)
+    document.addEventListener('DOMContentLoaded', function() {
+        const phoneElement = document.getElementById('formatted-phone');
+        if (phoneElement && phoneElement.textContent.length === 11) {
+            const number = phoneElement.textContent.trim();
+            // 4-3-2-2 formatında göster (05XX XXX XX XX)
+            phoneElement.textContent = number.replace(/(\d{4})(\d{3})(\d{2})(\d{2})/, '$1 $2 $3 $4');
+        }
+    });
+</script>
+{% endblock %} 
